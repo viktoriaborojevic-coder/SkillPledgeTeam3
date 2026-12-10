@@ -18,6 +18,21 @@
     }
 </div>
 
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <label for="search" class="form-label">Search projects</label>
+        <input type="search" id="search" name="search" value="@ViewData["Search"]" class="form-control" />
+    </div>
+    <div class="col-md-5">
+        <label for="skillId" class="form-label">Skill needed</label>
+        @Html.DropDownList("skillId", (IEnumerable<SelectListItem>)ViewData["AvailableSkills"]!, "All skills", new { @class = "form-select" })
+    </div>
+    <div class="col-md-2 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
 @if (!Model.Any())
 {
     <div class="alert alert-info">No projects found</div>
