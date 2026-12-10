@@ -1,0 +1,42 @@
+@model Project
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<article>
+    <a asp-action="Index" class="link-secondary text-decoration-none">&larr; Back to projects</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-3 mb-3">
+        <h1>@Model.Title</h1>
+        <partial name="_StatusBadge" model="Model.Status" />
+    </div>
+
+    <p class="text-muted">
+        Posted by @Model.Owner.UserName
+        <span class="mx-1">·</span>
+        Deadline: @Model.Deadline.ToString("MMMM d, yyyy")
+    </p>
+
+    <section class="mb-4">
+        <h2 class="h4">About this project</h2>
+        <p class="text-break">@Model.Description</p>
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h4">Skills needed</h2>
+        @if (Model.SkillsNeeded.Count == 0)
+        {
+            <p class="text-muted">No specific skills have been listed yet.</p>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var skill in Model.SkillsNeeded)
+                {
+                    <span class="badge text-bg-light border">@skill.Name</span>
+                }
+            </div>
+        }
+    </section>
+
+    <p class="text-muted">@Model.Pledges.Count pledge(s) have been offered to this project.</p>
+</article>

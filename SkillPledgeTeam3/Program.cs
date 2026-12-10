@@ -6,7 +6,7 @@ namespace SkillPledgeTeam3
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +16,7 @@ namespace SkillPledgeTeam3
                 options.UseSqlServer(connectionString));
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-            builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+            builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddControllersWithViews();
 
@@ -26,6 +26,7 @@ namespace SkillPledgeTeam3
             if (app.Environment.IsDevelopment())
             {
                 app.UseMigrationsEndPoint();
+                await DbSeeder.SeedAsync(app.Services);
             }
             else
             {
@@ -47,7 +48,7 @@ namespace SkillPledgeTeam3
             app.MapRazorPages()
                .WithStaticAssets();
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }
