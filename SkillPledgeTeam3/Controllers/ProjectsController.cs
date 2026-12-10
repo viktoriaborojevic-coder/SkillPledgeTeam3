@@ -11,14 +11,42 @@ namespace SkillPledgeTeam3.Controllers
 {
     public class ProjectsController(ApplicationDbContext context, UserManager<IdentityUser> userManager) : Controller
     {
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? search, int? skillId)
         {
-            var projects = await context.Projects
+            search = search?.Trim();
+
+            IQueryable<Project> query = context.Projects
                 .AsNoTracking()
                 .Where(project => project.Status == ProjectStatus.Open)
                 .Include(project => project.Owner)
                 .Include(project => project.SkillsNeeded)
-                .Include(project => project.Pledges)
+                .Include(project => project.Pledges);
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(project =>
+                    project.Title.Contains(search) || project.Description.Contains(search));
+            }
+
+            if (skillId.HasValue)
+            {
+                query = query.Where(project =>
+                    project.SkillsNeeded.Any(skill => skill.Id == skillId.Value));
+            }
+
+            ViewData["Search"] = search;
+            ViewData["AvailableSkills"] = await context.Skills
+                .AsNoTracking()
+                .OrderBy(skill => skill.Name)
+                .Select(skill => new SelectListItem
+                {
+                    Value = skill.Id.ToString(),
+                    Text = skill.Name,
+                    Selected = skill.Id == skillId
+                })
+                .ToListAsync();
+
+            var projects = await query
                 .OrderByDescending(project => project.CreatedAt)
                 .ToListAsync();
 
