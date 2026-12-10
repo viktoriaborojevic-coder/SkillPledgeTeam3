@@ -74,12 +74,12 @@
                     }
                     else
                     {
-                        <ol class="list-group list-group-numbered list-group-flush">
+                        <ol class="list-group list-group-numbered list-group-flush home-leaderboard-list">
                             @foreach (var skill in Model.MostWantedSkills)
                             {
                                 <li class="list-group-item d-flex justify-content-between align-items-center gap-3 px-0">
                                     <span>@skill.Name</span>
-                                    <span class="badge text-bg-primary rounded-pill">
+                                    <span class="badge rounded-pill home-leaderboard-badge">
                                         @skill.OpenProjectCount @(skill.OpenProjectCount == 1 ? "project" : "projects")
                                     </span>
                                 </li>
@@ -100,12 +100,12 @@
                     }
                     else
                     {
-                        <ol class="list-group list-group-numbered list-group-flush">
+                        <ol class="list-group list-group-numbered list-group-flush home-leaderboard-list">
                             @foreach (var contributor in Model.TopContributors)
                             {
                                 <li class="list-group-item d-flex justify-content-between align-items-center gap-3 px-0">
                                     <span>@contributor.Name</span>
-                                    <span class="badge text-bg-primary rounded-pill">
+                                    <span class="badge rounded-pill home-leaderboard-badge">
                                         @contributor.TotalPledgedHours @(contributor.TotalPledgedHours == 1 ? "hour" : "hours")
                                     </span>
                                 </li>

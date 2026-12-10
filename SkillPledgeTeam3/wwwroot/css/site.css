@@ -581,6 +581,21 @@ body {
   background-color: #f0f4f7;
 }
 
+.page-home .home-leaderboard-list > .list-group-item {
+  border-color: var(--site-line);
+  background-color: var(--site-surface-raised);
+  color: var(--site-text);
+}
+
+.page-home .home-leaderboard-list > .list-group-item::before {
+  color: var(--site-muted);
+}
+
+.page-home .home-leaderboard-badge {
+  background-color: var(--site-accent-dark);
+  color: var(--site-surface);
+}
+
 .home-project-card {
   border-color: var(--bs-border-color);
 }
