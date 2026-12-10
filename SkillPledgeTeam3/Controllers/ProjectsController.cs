@@ -160,6 +160,111 @@ namespace SkillPledgeTeam3.Controllers
             return RedirectToAction(nameof(Details), new { id = project.Id });
         }
 
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id is null)
+            {
+                return NotFound();
+            }
+
+            var project = await context.Projects
+                .AsNoTracking()
+                .Include(item => item.SkillsNeeded)
+                .FirstOrDefaultAsync(item => item.Id == id);
+
+            if (project is null)
+            {
+                return NotFound();
+            }
+
+            if (!IsOwner(project))
+            {
+                return Forbid();
+            }
+
+            var model = new ProjectFormViewModel
+            {
+                Id = project.Id,
+                Title = project.Title,
+                Description = project.Description,
+                Deadline = project.Deadline,
+                Status = project.Status,
+                SelectedSkillIds = project.SkillsNeeded.Select(skill => skill.Id).ToList()
+            };
+
+            await PopulateAvailableSkillsAsync(model);
+            ViewData["ShowStatus"] = true;
+            return View(model);
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, ProjectFormViewModel model)
+        {
+            var project = await context.Projects
+                .Include(item => item.SkillsNeeded)
+                .FirstOrDefaultAsync(item => item.Id == id);
+
+            if (project is null)
+            {
+                return NotFound();
+            }
+
+            if (!IsOwner(project))
+            {
+                return Forbid();
+            }
+
+            model.SelectedSkillIds ??= [];
+
+            if (model.SelectedSkillIds.Count == 0)
+            {
+                ModelState.AddModelError(nameof(model.SelectedSkillIds), "Choose at least one skill");
+            }
+
+            if (model.Deadline.HasValue
+                && model.Deadline.Value.Date != project.Deadline.Date
+                && model.Deadline.Value.Date <= DateTime.Today)
+            {
+                ModelState.AddModelError(nameof(model.Deadline), "The deadline must be in the future");
+            }
+
+            if (!Enum.IsDefined(model.Status))
+            {
+                ModelState.AddModelError(nameof(model.Status), "Choose a valid status");
+            }
+
+            var selectedSkills = await context.Skills
+                .Where(skill => model.SelectedSkillIds.Contains(skill.Id))
+                .ToListAsync();
+
+            if (selectedSkills.Count != model.SelectedSkillIds.Distinct().Count())
+            {
+                ModelState.AddModelError(nameof(model.SelectedSkillIds), "Choose valid skills");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await PopulateAvailableSkillsAsync(model);
+                ViewData["ShowStatus"] = true;
+                return View(model);
+            }
+
+            project.Title = model.Title;
+            project.Description = model.Description;
+            project.Deadline = model.Deadline!.Value.Date;
+            project.Status = model.Status;
+            project.SkillsNeeded.Clear();
+            project.SkillsNeeded.AddRange(selectedSkills);
+
+            await context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Details), new { id = project.Id });
+        }
+
         private bool IsOwner(Project project)
         {
             return project.OwnerId == userManager.GetUserId(User);
