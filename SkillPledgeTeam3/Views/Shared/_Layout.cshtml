@@ -4,6 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - SkillPledgeTeam3</title>
+    <script>
+        try {
+            if (localStorage.getItem("skillpledge-theme") === "dark") {
+                document.documentElement.dataset.theme = "dark";
+            }
+        } catch (error) {
+            console.error("Unable to read the saved theme preference.", error);
+        }
+    </script>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -35,6 +44,14 @@
                                 <a class="nav-link site-nav-link" asp-area="" asp-controller="Dashboard" asp-action="Index">My SkillPledge</a>
                             </li>
                         }
+                    </ul>
+                    <ul class="navbar-nav site-theme-nav">
+                        <li class="nav-item">
+                            <button class="btn btn-sm btn-outline-light site-theme-toggle" type="button"
+                                    data-theme-toggle aria-label="Toggle dark mode" aria-pressed="false">
+                                Dark mode
+                            </button>
+                        </li>
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
