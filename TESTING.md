@@ -28,7 +28,7 @@ The drop command is destructive; do not run it against a shared, production, or 
 
 ## Browser checks
 
-Use the seeded projects and accounts unless a step says to register a fresh, unique account. For ownership checks, Amina owns “Community Garden Watering Plan” and “Student Food Exchange”; Leo owns “Accessible Campus Navigation” and “Local Heritage Story Walk”. Perform each check and fill in **Result** and **Issue** during testing.
+Use the seeded projects and accounts unless a step says to register a fresh, unique account. For ownership checks, Amina owns “Community Garden Watering Plan” and “Student Food Exchange”; Leo owns “Accessible Campus Navigation” and “Local Heritage Story Walk”. Reset the disposable demo database before repeating cases that rely on the original seed after a destructive test. Perform each check and fill in **Result** and **Issue** during testing.
 
 ### US1 — Register and log in
 
@@ -67,58 +67,64 @@ Use the seeded projects and accounts unless a step says to register a fresh, uni
 | T16 | Sign in as Amina and confirm deletion of one of her projects from the delete page. | The project is deleted and no longer appears in the open-project list. |  |  |
 | T17 | Sign in as Leo and enter Amina’s project edit and delete URLs directly, using the project ID from its details URL. | Both owner-only actions are forbidden; Amina’s project remains unchanged. |  |  |
 | T18 | While signed in, open an edit or delete URL with a nonexistent project ID; then sign out and request an edit URL for an existing project. | A nonexistent project returns Not Found; the signed-out request redirects to login rather than allowing an edit. |  |  |
+| T19 | If you have an owned project whose deadline is already in the past, edit its title but leave the deadline unchanged, then save. | The edit succeeds and the existing past deadline is retained. |  |  |
+| T20 | Edit an owned project with a future deadline, change the deadline to today or an earlier date, and save. | The edit is rejected with “The deadline must be in the future”; no changes are saved. |  |  |
 
 ### US5 — Offer knowledge (pledge)
 
 | ID | Steps | Expected result | Result | Issue |
 |---|---|---|---|---|
-| T19 | Sign in as Leo, open Amina’s “Community Garden Watering Plan”, choose a skill it needs, enter 5 hours and submit. | The pledge is saved and appears on the project details page with the selected skill and hours. |  |  |
-| T20 | On an eligible project, submit a pledge with 0 hours. | The pledge is rejected and the 1–200 hour validation is shown. |  |  |
-| T21 | On an eligible project, submit a pledge with 201 hours. | The pledge is rejected and the 1–200 hour validation is shown. |  |  |
-| T22 | Submit a pledge without choosing a skill, or tamper with the request to use a skill the project does not need. | The pledge is rejected; no pledge with a missing or unneeded skill is saved. |  |  |
-| T23 | As a project owner, open `/Pledges/Create?id=<your-project-id>`; then as Amina open `/Pledges/Create?id=<Accessible-Campus-Navigation-id>`. | Neither pledge can be submitted; the page explains that pledging to your own project or a non-open project is not allowed. |  |  |
-| T24 | Sign in as a user who has already pledged a skill to a project and submit the same skill again; then sign out and try the pledge page. | The duplicate is rejected; the signed-out user is redirected to login. |  |  |
-| T25 | For an Open project whose deadline has passed, use an authenticated browser session to POST directly to `/Pledges/Create` with that project ID, one of its required skills, valid hours, and a valid antiforgery token. | The submission is rejected with the deadline-passed message; no pledge is saved. |  |  |
-| T26 | As the pledge owner, note your pledge ID. Sign in as another user and POST to `/Pledges/Withdraw` using that ID and a valid antiforgery token. | The request is forbidden and the pledge remains. |  |  |
-| T27 | On the dashboard or project details, choose **Withdraw** for your own pledge and cancel the browser confirmation. | The pledge remains on the dashboard and project details. |  |  |
-| T28 | Repeat the withdrawal and confirm it. | The pledge is removed and the dashboard pledge count and pledged hours update. |  |  |
-| T29 | Using the browser's network/devtools controls, submit a withdrawal POST for your own pledge without its antiforgery token. | The request is rejected and the pledge remains. |  |  |
+| T21 | Sign in as Leo, open Amina’s “Community Garden Watering Plan”, choose a skill it needs, enter 5 hours and submit. | The pledge is saved and appears on the project details page with the selected skill and hours. |  |  |
+| T22 | On an eligible project, submit a pledge with 0 hours. | The pledge is rejected and the 1–200 hour validation is shown. |  |  |
+| T23 | On an eligible project, submit a pledge with 201 hours. | The pledge is rejected and the 1–200 hour validation is shown. |  |  |
+| T24 | Submit a pledge without choosing a skill, or tamper with the request to use a skill the project does not need. | The pledge is rejected; no pledge with a missing or unneeded skill is saved. |  |  |
+| T25 | As a project owner, open `/Pledges/Create?id=<your-project-id>`; then as Amina open `/Pledges/Create?id=<Accessible-Campus-Navigation-id>`. | Neither pledge can be submitted. The owner sees “You cannot pledge to your own project”; Amina sees “This project is not open for pledges”. |  |  |
+| T26 | Sign in as a user who has already pledged a skill to a project and submit the same skill again; then sign out and try the pledge page. | The duplicate is rejected; the signed-out user is redirected to login. |  |  |
+| T27 | For an Open project whose deadline has passed, use an authenticated browser session to POST directly to `/Pledges/Create` with that project ID, one of its required skills, valid hours, and a valid antiforgery token. | The submission is rejected with “The deadline has passed”; no pledge is saved. |  |  |
+| T28 | As the pledge owner, note your pledge ID. Sign in as another user and POST to `/Pledges/Withdraw` using that ID and a valid antiforgery token. | The request is forbidden and the pledge remains. |  |  |
+| T29 | On project details, choose **Withdraw** for your own pledge and cancel the browser confirmation. | The pledge remains on the project details page. |  |  |
+| T30 | On project details, choose **Withdraw** for your own pledge and confirm it. | The pledge is removed and the browser returns to that project's details page. |  |  |
+| T31 | Using the browser's network/devtools controls, submit a withdrawal POST for your own pledge without its antiforgery token. | The request is rejected and the pledge remains. |  |  |
+| T32 | Sign out and open the details page for an Open, not-expired project. Click **Log in to offer your knowledge**. | The Login page opens with a return path to the pledge form for that project. |  |  |
+| T33 | On a project with pledges from two different users, sign in as each pledger and inspect the project details. | Each user sees **Withdraw** only on their own pledge row; other users' pledge rows have no Withdraw action. |  |  |
 
 ### US6 — Skills covered progress
 
 | ID | Steps | Expected result | Result | Issue |
 |---|---|---|---|---|
-| T30 | After a clean demo reset, view “Community Garden Watering Plan” details and the open-project list. | Its seeded Data analysis pledge is reflected as 1 of 3 skills covered and as a covered skill; the same progress is visible in both places. |  |  |
-| T31 | Create a project with at least two required skills and no pledges, then view its details. **Edge case: no pledges.** | Progress shows 0 covered skills and 0%; no required skill is marked covered. |  |  |
-| T32 | On a project with required skills, have users pledge every required skill, then view its details and the project list. | Progress shows all required skills covered and 100%; the progress bar is green and each covered skill has the covered style/check mark. |  |  |
-| T33 | If a project with no required skills is already available, open its details. **Edge case: zero required skills.** The supported create/edit forms do not allow creating this state. | Progress displays 0 of 0 and 0%; the details view says no specific skills have been listed. |  |  |
-| T34 | Use a project owned by a third account; have two different non-owners pledge the same required skill and view its progress. **Edge case: multiple pledges for one skill.** | That skill counts once toward coverage, not once per pledge; the percentage stays within 0–100%. |  |  |
+| T34 | After a clean demo reset, view “Community Garden Watering Plan” details and the open-project list. | Its seeded Data analysis pledge is reflected as 1 of 3 skills covered and as a covered skill; the same progress is visible in both places. |  |  |
+| T35 | Create a project with at least two required skills and no pledges, then view its details. **Edge case: no pledges.** | Progress shows 0 covered skills and 0%; no required skill is marked covered. |  |  |
+| T36 | On a project with required skills, have users pledge every required skill, then view its details and the project list. | Progress shows all required skills covered and 100%; the progress bar is green and each covered skill has the covered style/check mark. |  |  |
+| T37 | If a project with no required skills is already available, open its details. **Edge case: zero required skills.** The supported create/edit forms do not allow creating this state. | Progress displays 0 of 0 and 0%; the details view says no specific skills have been listed. |  |  |
+| T38 | Use a project owned by a third account; have two different non-owners pledge the same required skill and view its progress. **Edge case: multiple pledges for one skill.** | That skill counts once toward coverage, not once per pledge; the percentage stays within 0–100%. |  |  |
 
 ### US7 — Search by skill
 
 | ID | Steps | Expected result | Result | Issue |
 |---|---|---|---|---|
-| T35 | Search for “Community Garden” in **Projects**. Then search for “mapping water use”, which appears in that project's description. | Each search returns the matching open project, whether the text occurs in its title or description. |  |  |
-| T36 | Open **Projects**, choose a skill needed by a seeded open project, and apply the filter. | Every listed project is Open and needs the selected skill. |  |  |
-| T37 | Search for text with no matches; then combine a nonmatching search with a skill filter. | Each query shows “No projects found” and lists no nonmatching projects. |  |  |
-| T38 | Apply `skillId=2147483647` in the Projects URL. | No projects are listed and “No projects found” is shown; the unknown skill does not broaden the results. |  |  |
-| T39 | After a clean demo reset, compare the open-project order for the default sort, **Newest**, **Deadline soon**, and **Most pledges**. | Default/Newest places “Community Garden Watering Plan” before “Student Food Exchange”; Deadline soon reverses them; Most pledges places the garden first. |  |  |
-| T40 | Search for `garden`, select Data analysis and **Most pledges**, then submit and refresh. | The URL retains `search`, `skillId` and `sort` values, and the search text, skill and sort controls remain selected after refresh. |  |  |
-| T41 | With search, skill and sort filters active, choose **Clear**. | Search is empty, skill returns to All skills, sort returns to Newest, and the URL has no search/skill/sort query parameters. |  |  |
+| T39 | Search for “Community Garden” in **Projects**. Then search for “mapping water use”, which appears in that project's description. | Each search returns the matching open project, whether the text occurs in its title or description. |  |  |
+| T40 | Open **Projects**, choose a skill needed by a seeded open project, and apply the filter. | Every listed project is Open and needs the selected skill. |  |  |
+| T41 | Search for text with no matches; then combine a nonmatching search with a skill filter. | Each query shows “No projects found” and lists no nonmatching projects. |  |  |
+| T42 | Apply `skillId=2147483647` in the Projects URL. | No projects are listed and “No projects found” is shown; the unknown skill does not broaden the results. |  |  |
+| T43 | After a clean demo reset, compare the open-project order for the default sort, **Newest**, **Deadline soon**, and **Most pledges**. | Default/Newest places “Community Garden Watering Plan” before “Student Food Exchange”; Deadline soon reverses them; Most pledges places the garden first. |  |  |
+| T44 | Search for `garden`, select Data analysis and **Most pledges**, then submit and refresh. | The URL retains `search`, `skillId` and `sort` values, and the search text, skill and sort controls remain selected after refresh. |  |  |
+| T45 | With search, skill and sort filters active, choose **Clear**. | Search is empty, skill returns to All skills, sort returns to Newest, and the URL has no search/skill/sort query parameters. |  |  |
 
 ### US8 — My projects and pledges
 
 | ID | Steps | Expected result | Result | Issue |
 |---|---|---|---|---|
-| T42 | Sign in as Amina and open **My SkillPledge**. | The dashboard lists her projects and her pledge to Leo’s project, with project, pledge and pledged-hour totals for her account only. |  |  |
-| T43 | Sign in as Leo and open **My SkillPledge**. | The dashboard lists Leo’s projects and his pledge to Amina’s project; Amina’s projects and pledge are not included in Leo’s totals. |  |  |
-| T44 | Register and sign in with a fresh account that has no projects or pledges, then open the dashboard. | The totals are zero and the empty-state messages for projects and pledges are shown. |  |  |
-| T45 | Sign out and request `/Dashboard` directly. | The signed-out request redirects to login; dashboard data is not shown. |  |  |
+| T46 | Sign in as Amina and open **My SkillPledge**. Click a project title and **Details**, then return and click **Edit**. | Her projects are listed; the title and **Details** links open that project's details page, and **Edit** opens its edit form. |  |  |
+| T47 | Sign in as Leo and open **My SkillPledge**. | The dashboard lists Leo's projects and his pledge to Amina's project; Amina's projects and pledge are not included in Leo's totals. |  |  |
+| T48 | On the dashboard, inspect your pledge rows as Amina and Leo. | Each row shows the project, skill and hours, and has a **Withdraw** button for that user's pledge. |  |  |
+| T49 | Register and sign in with a fresh account that has no projects or pledges, then open the dashboard. Click the empty-state links. | Totals are zero; the project empty state includes **Post your first project** and opens project creation; the pledge empty state includes **Browse projects** and opens the project list. |  |  |
+| T50 | Sign out and request `/Dashboard` directly. | The signed-out request redirects to login; dashboard data is not shown. |  |  |
+| T51 | With at least one pledge listed, choose **Withdraw** for your own pledge on **My SkillPledge** and confirm the browser prompt. | The pledge is removed, the response returns to **My SkillPledge**, and the pledge count/hours update with the row gone. |  |  |
 
 ## Backlog criteria and gaps
 
-The repository contains no detailed backlog or acceptance-criteria document; the README only names the project. This revision uses the US5–US8 criteria explicitly available in this conversation and code-reading evidence. It does not infer extra criteria from story titles.
+The repository contains no detailed backlog or acceptance-criteria document; the README only names the project. This guide uses the US5–US8 criteria explicitly available in this conversation and code-reading evidence. It does not infer extra criteria from story titles.
 
 - **Missing:** No behavior among the explicitly known US5–US8 criteria is proven missing by the inspected implementation: pledge creation/withdrawal checks, per-project coverage display, skill search/filtering and sorting, and the personal dashboard are present.
 - **Partial:** **US6 zero-required-skills state.** The progress helper/view handle a project with no required skills (0% and a “no specific skills” message), but project create/edit reject an empty skill selection, so this state cannot be produced through the supported forms.
-- **Unclear:** The seeded projects have future deadlines, so a deadline-passed direct pledge rejection has no clean-seed browser fixture; `PledgesController` checks it, but that path still needs an already-expired Open project to exercise. Additional acceptance details beyond the US5–US8 cases stated in this conversation are not available for comparison. US1–US4 are documented from the earlier task's supplied titles and inspected behavior, not a repository backlog.
+- **Unclear:** The seeded projects have future deadlines, so the US4 unchanged-past-deadline edit and US5 deadline-passed pledge cases need an already-expired project to exercise. The controllers implement these paths, but the clean seed does not provide that fixture. Acceptance details beyond the US5–US8 cases stated in this conversation, and detailed US1–US4 criteria, are not available for comparison.
