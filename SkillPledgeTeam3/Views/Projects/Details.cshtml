@@ -1,6 +1,7 @@
 @model Project
 @{
     ViewData["Title"] = Model.Title;
+    var currentUserId = ViewData["CurrentUserId"] as string;
 }
 
 <article>
@@ -9,6 +10,11 @@
         <h1>@Model.Title</h1>
         <partial name="_StatusBadge" model="Model.Status" />
     </div>
+
+    @if (currentUserId == Model.OwnerId)
+    {
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger mb-3">Delete project</a>
+    }
 
     <p class="text-muted">
         Posted by @Model.Owner.UserName
