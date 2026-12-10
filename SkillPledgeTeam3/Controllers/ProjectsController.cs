@@ -11,9 +11,14 @@ namespace SkillPledgeTeam3.Controllers
 {
     public class ProjectsController(ApplicationDbContext context, UserManager<IdentityUser> userManager) : Controller
     {
-        public async Task<IActionResult> Index(string? search, int? skillId)
+        public async Task<IActionResult> Index(string? search, int? skillId, string? sort)
         {
             search = search?.Trim();
+            sort = sort?.Trim().ToLowerInvariant();
+            if (sort is not ("newest" or "deadline" or "popular"))
+            {
+                sort = "newest";
+            }
 
             IQueryable<Project> query = context.Projects
                 .AsNoTracking()
@@ -35,6 +40,12 @@ namespace SkillPledgeTeam3.Controllers
             }
 
             ViewData["Search"] = search;
+            ViewData["SortOptions"] = new[]
+            {
+                new SelectListItem("Newest", "newest", sort == "newest"),
+                new SelectListItem("Deadline soon", "deadline", sort == "deadline"),
+                new SelectListItem("Most pledges", "popular", sort == "popular")
+            };
             ViewData["AvailableSkills"] = await context.Skills
                 .AsNoTracking()
                 .OrderBy(skill => skill.Name)
@@ -46,9 +57,14 @@ namespace SkillPledgeTeam3.Controllers
                 })
                 .ToListAsync();
 
-            var projects = await query
-                .OrderByDescending(project => project.CreatedAt)
-                .ToListAsync();
+            query = sort switch
+            {
+                "deadline" => query.OrderBy(project => project.Deadline),
+                "popular" => query.OrderByDescending(project => project.Pledges.Count),
+                _ => query.OrderByDescending(project => project.CreatedAt)
+            };
+
+            var projects = await query.ToListAsync();
 
             return View(projects);
         }
