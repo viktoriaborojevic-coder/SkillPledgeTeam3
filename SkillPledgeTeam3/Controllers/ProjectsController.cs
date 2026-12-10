@@ -42,7 +42,61 @@ namespace SkillPledgeTeam3.Controllers
                     .ThenInclude(pledge => pledge.Skill)
                 .FirstOrDefaultAsync(item => item.Id == id);
 
+            ViewData["CurrentUserId"] = userManager.GetUserId(User);
+
             return project is null ? NotFound() : View(project);
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id is null)
+            {
+                return NotFound();
+            }
+
+            var project = await context.Projects
+                .AsNoTracking()
+                .Include(item => item.Pledges)
+                .FirstOrDefaultAsync(item => item.Id == id);
+
+            if (project is null)
+            {
+                return NotFound();
+            }
+
+            if (!IsOwner(project))
+            {
+                return Forbid();
+            }
+
+            return View(project);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var project = await context.Projects
+                .FirstOrDefaultAsync(item => item.Id == id);
+
+            if (project is null)
+            {
+                return NotFound();
+            }
+
+            if (!IsOwner(project))
+            {
+                return Forbid();
+            }
+
+            context.Projects.Remove(project);
+            await context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
@@ -104,6 +158,11 @@ namespace SkillPledgeTeam3.Controllers
             await context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Details), new { id = project.Id });
+        }
+
+        private bool IsOwner(Project project)
+        {
+            return project.OwnerId == userManager.GetUserId(User);
         }
 
         private async Task PopulateAvailableSkillsAsync(ProjectFormViewModel model)
