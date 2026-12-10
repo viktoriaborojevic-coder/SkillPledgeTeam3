@@ -100,14 +100,14 @@ See the [manual testing guide](TESTING.md) for browser test scenarios.
 
 ## Team
 
-| Name | University | Study field | Role (Product owner, Developer, UX & design, Business & pitch) |
+| Name | University | Country | Role (Product owner, Developer, UX & design, Business & pitch) |
 | --- | --- | --- | --- |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+| Viktoria Borojević | EFOS – Faculty of Economics and Business in Osijek | Croatia | Team lead |
+| Igor Konieczny | University of the National Education Commission, Krakow | Poland | Business & pitch |
+| Ruben Poppe | UCLL – UC Leuven-Limburg | Belgium | Product owner |
+| Erisa Miftaraj | Hochschule der Medien Stuttgart | Germany | Developer |
+| Nina Guffarth | Hochschule der Medien Stuttgart | Germany | UX |
+| Mihai-Cezar Viziteu | Bucharest University of Economic Studies | Romania | Developer |
 
 Scrum Master (all teams): Ena Matanović, EFOS
 
