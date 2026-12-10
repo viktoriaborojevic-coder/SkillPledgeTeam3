@@ -1,11 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SkillPledgeTeam3.Data;
 using SkillPledgeTeam3.Models;
+using SkillPledgeTeam3.ViewModels;
 
 namespace SkillPledgeTeam3.Controllers
 {
-    public class ProjectsController(ApplicationDbContext context) : Controller
+    public class ProjectsController(ApplicationDbContext context, UserManager<IdentityUser> userManager) : Controller
     {
         public async Task<IActionResult> Index()
         {
@@ -39,6 +43,80 @@ namespace SkillPledgeTeam3.Controllers
                 .FirstOrDefaultAsync(item => item.Id == id);
 
             return project is null ? NotFound() : View(project);
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> Create()
+        {
+            var model = new ProjectFormViewModel();
+            await PopulateAvailableSkillsAsync(model);
+            return View(model);
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(ProjectFormViewModel model)
+        {
+            model.SelectedSkillIds ??= [];
+
+            if (model.SelectedSkillIds.Count == 0)
+            {
+                ModelState.AddModelError(nameof(model.SelectedSkillIds), "Choose at least one skill");
+            }
+
+            if (model.Deadline.HasValue && model.Deadline.Value.Date <= DateTime.Today)
+            {
+                ModelState.AddModelError(nameof(model.Deadline), "The deadline must be in the future");
+            }
+
+            List<Skill> selectedSkills = [];
+            if (model.SelectedSkillIds.Count > 0)
+            {
+                selectedSkills = await context.Skills
+                    .Where(skill => model.SelectedSkillIds.Contains(skill.Id))
+                    .ToListAsync();
+            }
+
+            if (selectedSkills.Count == 0 && model.SelectedSkillIds.Count > 0)
+            {
+                ModelState.AddModelError(nameof(model.SelectedSkillIds), "Choose at least one skill");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await PopulateAvailableSkillsAsync(model);
+                return View(model);
+            }
+
+            var project = new Project
+            {
+                Title = model.Title,
+                Description = model.Description,
+                Deadline = model.Deadline!.Value.Date,
+                Status = ProjectStatus.Open,
+                OwnerId = userManager.GetUserId(User) ?? throw new InvalidOperationException("The authenticated user has no ID."),
+                SkillsNeeded = selectedSkills
+            };
+
+            context.Projects.Add(project);
+            await context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Details), new { id = project.Id });
+        }
+
+        private async Task PopulateAvailableSkillsAsync(ProjectFormViewModel model)
+        {
+            model.AvailableSkills = await context.Skills
+                .AsNoTracking()
+                .OrderBy(skill => skill.Name)
+                .Select(skill => new SelectListItem
+                {
+                    Value = skill.Id.ToString(),
+                    Text = skill.Name
+                })
+                .ToListAsync();
         }
     }
 }
