@@ -143,6 +143,43 @@ body {
   color: var(--site-muted) !important;
 }
 
+.site-main .text-danger {
+  color: var(--site-accent-dark) !important;
+}
+
+.site-main .text-warning {
+  color: #8a4b08 !important;
+}
+
+.site-main code {
+  color: var(--site-accent-dark);
+}
+
+.site-main .nav-pills .nav-link {
+  border-radius: 0.55rem;
+  color: var(--site-ink);
+}
+
+.site-main .nav-pills .nav-link.active,
+.site-main .nav-pills .show > .nav-link {
+  background-color: var(--site-ink);
+  color: #fff;
+}
+
+.site-main .alert-info {
+  --bs-alert-color: #263e53;
+  --bs-alert-bg: #eef3f7;
+  --bs-alert-border-color: #dbe4ec;
+  --bs-alert-link-color: var(--site-ink);
+}
+
+.site-main .alert-danger {
+  --bs-alert-color: #8f271c;
+  --bs-alert-bg: #fff2ef;
+  --bs-alert-border-color: #f0c5bc;
+  --bs-alert-link-color: #7d2118;
+}
+
 .site-main .form-control,
 .site-main .form-select {
   min-height: 2.75rem;
@@ -161,6 +198,15 @@ body {
 .site-main .form-check-input:checked {
   border-color: var(--site-accent);
   background-color: var(--site-accent);
+}
+
+.site-main .progress-bar.bg-success {
+  background-color: #247452;
+}
+
+.site-main .badge.status-in-progress {
+  background-color: var(--site-ink);
+  color: #fff;
 }
 
 .site-main .form-control:focus,
