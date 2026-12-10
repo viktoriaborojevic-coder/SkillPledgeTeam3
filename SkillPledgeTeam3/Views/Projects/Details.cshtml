@@ -13,6 +13,7 @@
 
     @if (currentUserId == Model.OwnerId)
     {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary mb-3">Edit project</a>
         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger mb-3">Delete project</a>
     }
 
