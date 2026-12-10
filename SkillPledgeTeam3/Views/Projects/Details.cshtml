@@ -16,6 +16,20 @@
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary mb-3">Edit project</a>
         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger mb-3">Delete project</a>
     }
+    else if (Model.Status == ProjectStatus.Open)
+    {
+        @if (currentUserId is null)
+        {
+            <a asp-area="Identity"
+               asp-page="/Account/Login"
+               asp-route-returnUrl="@Url.Action("Create", "Pledges", new { id = Model.Id })"
+               class="btn btn-primary mb-3">Log in to offer your knowledge</a>
+        }
+        else
+        {
+            <a asp-controller="Pledges" asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary mb-3">Offer your knowledge</a>
+        }
+    }
 
     <p class="text-muted">
         Posted by @Model.Owner.UserName
@@ -53,14 +67,39 @@
         }
         else
         {
-            <div class="list-group">
-                @foreach (var pledge in Model.Pledges)
-                {
-                    <div class="list-group-item">
-                        <strong>@pledge.User.UserName</strong> pledged
-                        <strong>@pledge.Skill.Name</strong> for @pledge.Hours hour(s).
-                    </div>
-                }
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Student</th>
+                            <th scope="col">Skill</th>
+                            <th scope="col">Hours</th>
+                            <th scope="col">Message</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var pledge in Model.Pledges)
+                        {
+                            <tr>
+                                <td>@pledge.User.UserName</td>
+                                <td>@pledge.Skill.Name</td>
+                                <td>@pledge.Hours</td>
+                                <td>@pledge.Message</td>
+                                <td>
+                                    @if (currentUserId == pledge.UserId)
+                                    {
+                                        <form asp-controller="Pledges" asp-action="Withdraw" method="post" onsubmit="return confirm('Withdraw this pledge?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@pledge.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         }
     </section>
