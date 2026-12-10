@@ -1,0 +1,136 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "My SkillPledge";
+}
+
+<div class="mb-4">
+    <h1>My SkillPledge</h1>
+    <p class="text-muted mb-0">Your projects, pledges, and time offered to the community.</p>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-3 mb-5">
+    <div class="col">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <p class="text-muted mb-1">My projects</p>
+                <p class="display-6 mb-0">@Model.ProjectCount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <p class="text-muted mb-1">My pledges</p>
+                <p class="display-6 mb-0">@Model.PledgeCount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <p class="text-muted mb-1">Hours pledged</p>
+                <p class="display-6 mb-0">@Model.TotalPledgedHours</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>My projects</h2>
+        <a asp-controller="Projects" asp-action="Create" class="btn btn-primary">+ Post a project</a>
+    </div>
+
+    @if (Model.Projects.Count == 0)
+    {
+        <div class="alert alert-info">
+            You haven't posted a project yet.
+            <a asp-controller="Projects" asp-action="Create" class="alert-link">Post your first project</a>.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Project</th>
+                        <th scope="col">Skills covered</th>
+                        <th scope="col">Pledges</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var project in Model.Projects)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.Id">@project.Title</a>
+                                <div class="mt-1">
+                                    <partial name="_StatusBadge" model="project.Status" />
+                                </div>
+                            </td>
+                            <td class="dashboard-skills-progress">
+                                <partial name="_SkillsProgress" model="project" />
+                            </td>
+                            <td>@project.Pledges.Count</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a asp-controller="Projects" asp-action="Edit" asp-route-id="@project.Id" class="btn btn-outline-primary btn-sm">Edit</a>
+                                    <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.Id" class="btn btn-outline-secondary btn-sm">Details</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section>
+    <h2 class="mb-3">My pledges</h2>
+
+    @if (Model.Pledges.Count == 0)
+    {
+        <div class="alert alert-info">
+            You haven't pledged your skills to a project yet.
+            <a asp-controller="Projects" asp-action="Index" class="alert-link">Browse projects</a>.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Project</th>
+                        <th scope="col">Skill</th>
+                        <th scope="col">Hours</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pledge in Model.Pledges)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Projects" asp-action="Details" asp-route-id="@pledge.ProjectId">@pledge.Project.Title</a>
+                            </td>
+                            <td>@pledge.Skill.Name</td>
+                            <td>@pledge.Hours</td>
+                            <td>
+                                <form asp-controller="Pledges" asp-action="Withdraw" method="post" onsubmit="return confirm('Withdraw this pledge?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@pledge.Id" />
+                                    <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Dashboard")" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

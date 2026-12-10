@@ -95,7 +95,7 @@ namespace SkillPledgeTeam3.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Withdraw(int id)
+        public async Task<IActionResult> Withdraw(int id, string? returnUrl)
         {
             var pledge = await context.Pledges
                 .FirstOrDefaultAsync(item => item.Id == id);
@@ -112,6 +112,11 @@ namespace SkillPledgeTeam3.Controllers
 
             context.Pledges.Remove(pledge);
             await context.SaveChangesAsync();
+            if (Url.IsLocalUrl(returnUrl))
+            {
+                return LocalRedirect(returnUrl);
+            }
+
             return RedirectToAction("Details", "Projects", new { id = pledge.ProjectId });
         }
 
