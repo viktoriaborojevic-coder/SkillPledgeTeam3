@@ -60,6 +60,63 @@
     </div>
 </section>
 
+<section aria-label="Community highlights" class="mb-5">
+    <div class="row row-cols-1 row-cols-lg-2 g-4">
+        <div class="col">
+            <article class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <p class="text-uppercase fw-semibold text-primary small mb-1">Where help is needed</p>
+                    <h2 class="h3 mb-3">Most wanted skills</h2>
+                    @if (Model.MostWantedSkills.Count == 0)
+                    {
+                        <p class="text-muted mb-0">No skills are currently requested by open projects.</p>
+                    }
+                    else
+                    {
+                        <ol class="list-group list-group-numbered list-group-flush">
+                            @foreach (var skill in Model.MostWantedSkills)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-3 px-0">
+                                    <span>@skill.Name</span>
+                                    <span class="badge text-bg-primary rounded-pill">
+                                        @skill.OpenProjectCount @(skill.OpenProjectCount == 1 ? "project" : "projects")
+                                    </span>
+                                </li>
+                            }
+                        </ol>
+                    }
+                </div>
+            </article>
+        </div>
+        <div class="col">
+            <article class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <p class="text-uppercase fw-semibold text-primary small mb-1">Thanks for sharing your time</p>
+                    <h2 class="h3 mb-3">Top contributors</h2>
+                    @if (Model.TopContributors.Count == 0)
+                    {
+                        <p class="text-muted mb-0">No pledges have been made yet.</p>
+                    }
+                    else
+                    {
+                        <ol class="list-group list-group-numbered list-group-flush">
+                            @foreach (var contributor in Model.TopContributors)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-3 px-0">
+                                    <span>@contributor.Name</span>
+                                    <span class="badge text-bg-primary rounded-pill">
+                                        @contributor.TotalPledgedHours @(contributor.TotalPledgedHours == 1 ? "hour" : "hours")
+                                    </span>
+                                </li>
+                            }
+                        </ol>
+                    }
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
 <section aria-labelledby="newest-projects-heading">
     <div class="d-flex justify-content-between align-items-end mb-3">
         <div>

@@ -13,5 +13,23 @@ namespace SkillPledgeTeam3.ViewModels
         public int SkillsCoveredCount { get; set; }
 
         public List<Project> NewestOpenProjects { get; set; } = [];
+
+        public List<HomeSkillRankingViewModel> MostWantedSkills { get; set; } = [];
+
+        public List<HomeContributorRankingViewModel> TopContributors { get; set; } = [];
+    }
+
+    public class HomeSkillRankingViewModel
+    {
+        public string Name { get; set; } = string.Empty;
+
+        public int OpenProjectCount { get; set; }
+    }
+
+    public class HomeContributorRankingViewModel
+    {
+        public string Name { get; set; } = string.Empty;
+
+        public int TotalPledgedHours { get; set; }
     }
 }
