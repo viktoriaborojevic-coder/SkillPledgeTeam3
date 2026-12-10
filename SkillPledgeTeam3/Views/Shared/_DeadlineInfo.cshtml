@@ -1,0 +1,25 @@
+@model DateTime
+@{
+    var daysRemaining = (Model.Date - DateTime.Today).Days;
+}
+
+@if (daysRemaining < 0)
+{
+    <span class="text-secondary">Deadline passed</span>
+}
+else if (daysRemaining == 0)
+{
+    <span class="text-warning">Last day!</span>
+}
+else if (daysRemaining == 1)
+{
+    <span class="text-warning">1 day left</span>
+}
+else if (daysRemaining <= 7)
+{
+    <span class="text-warning">@daysRemaining days left</span>
+}
+else
+{
+    <span>@daysRemaining days left</span>
+}

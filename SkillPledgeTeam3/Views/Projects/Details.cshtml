@@ -35,6 +35,8 @@
         Posted by @Model.Owner.UserName
         <span class="mx-1">·</span>
         Deadline: @Model.Deadline.ToString("MMMM d, yyyy")
+        <span class="mx-1">·</span>
+        <partial name="_DeadlineInfo" model="Model.Deadline" />
     </p>
 
     <section class="mb-4">
