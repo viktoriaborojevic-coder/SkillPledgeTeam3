@@ -1,9 +1,9 @@
-@model DateTime
+@model Project
 @{
-    var daysRemaining = (Model.Date - DateTime.Today).Days;
+    var daysRemaining = Model.DaysLeft();
 }
 
-@if (daysRemaining < 0)
+@if (Model.IsDeadlinePassed())
 {
     <span class="text-secondary">Deadline passed</span>
 }

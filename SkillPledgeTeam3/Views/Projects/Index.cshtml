@@ -60,7 +60,7 @@ else
                         <div class="d-flex flex-wrap gap-1 mb-3">
                             @foreach (var skill in project.SkillsNeeded)
                             {
-                                var isCovered = project.Pledges.Any(pledge => pledge.SkillId == skill.Id);
+                                var isCovered = project.IsSkillCovered(skill.Id);
                                 <span class="badge @(isCovered ? "skill-covered" : "text-bg-light border")">
                                     @if (isCovered)
                                     {
@@ -73,7 +73,7 @@ else
                         <p class="small text-muted mt-auto mb-2">
                             Deadline: @project.Deadline.ToString("MMM d, yyyy")
                             <span class="mx-1">·</span>
-                            <partial name="_DeadlineInfo" model="project.Deadline" />
+                            <partial name="_DeadlineInfo" model="project" />
                             <span class="mx-1">·</span>
                             @project.Pledges.Count pledge(s)
                         </p>
