@@ -34,6 +34,39 @@ namespace SkillPledgeTeam3.Controllers
                     .Include(project => project.Pledges)
                     .OrderByDescending(project => project.CreatedAt)
                     .Take(3)
+                    .ToListAsync(),
+                MostWantedSkills = await context.Skills
+                    .AsNoTracking()
+                    .Where(skill => skill.Projects.Any(project => project.Status == ProjectStatus.Open))
+                    .Select(skill => new HomeSkillRankingViewModel
+                    {
+                        Name = skill.Name,
+                        OpenProjectCount = skill.Projects.Count(project => project.Status == ProjectStatus.Open)
+                    })
+                    .OrderByDescending(skill => skill.OpenProjectCount)
+                    .ThenBy(skill => skill.Name)
+                    .Take(5)
+                    .ToListAsync(),
+                TopContributors = await context.Pledges
+                    .AsNoTracking()
+                    .GroupBy(pledge => pledge.UserId)
+                    .Select(group => new
+                    {
+                        UserId = group.Key,
+                        TotalPledgedHours = group.Sum(pledge => pledge.Hours)
+                    })
+                    .Join(
+                        context.Users.AsNoTracking(),
+                        total => total.UserId,
+                        user => user.Id,
+                        (total, user) => new HomeContributorRankingViewModel
+                        {
+                            Name = user.UserName ?? user.Email ?? "Unknown contributor",
+                            TotalPledgedHours = total.TotalPledgedHours
+                        })
+                    .OrderByDescending(contributor => contributor.TotalPledgedHours)
+                    .ThenBy(contributor => contributor.Name)
+                    .Take(5)
                     .ToListAsync()
             };
 
