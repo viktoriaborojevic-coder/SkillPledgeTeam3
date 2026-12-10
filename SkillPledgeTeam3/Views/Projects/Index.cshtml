@@ -19,13 +19,17 @@
 </div>
 
 <form asp-action="Index" method="get" class="row g-2 mb-4">
-    <div class="col-md-4">
+    <div class="col-md-3">
         <label for="search" class="form-label">Search projects</label>
         <input type="search" id="search" name="search" value="@ViewData["Search"]" class="form-control" />
     </div>
-    <div class="col-md-3">
+    <div class="col-md-2">
         <label for="skillId" class="form-label">Skill needed</label>
         @Html.DropDownList("skillId", (IEnumerable<SelectListItem>)ViewData["AvailableSkills"]!, "All skills", new { @class = "form-select" })
+    </div>
+    <div class="col-md-2">
+        <label for="status" class="form-label">Status</label>
+        @Html.DropDownList("status", (IEnumerable<SelectListItem>)ViewData["StatusOptions"]!, "All statuses", new { @class = "form-select" })
     </div>
     <div class="col-md-3">
         <label for="sort" class="form-label">Sort by</label>
