@@ -3,7 +3,7 @@
     var badgeClass = Model switch
     {
         ProjectStatus.Open => "bg-success",
-        ProjectStatus.InProgress => "bg-primary",
+        ProjectStatus.InProgress => "status-in-progress",
         ProjectStatus.Completed => "bg-secondary",
         _ => "bg-dark"
     };

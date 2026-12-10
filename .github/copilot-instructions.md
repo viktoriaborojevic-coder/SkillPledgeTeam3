@@ -20,6 +20,10 @@ Built in an Erasmus+ BIP by an international student team.
 - Before changing code, show a short plan (files and steps) and wait for my OK.
 - Keep the existing style: primary constructors in controllers, async EF Core calls,
   AsNoTracking for read-only queries, Bootstrap classes in views, short comments in English.
+- New UI must follow SkillPledge's established visual language: navy/white foundation,
+  accessible red-orange accents, original geometric details, shared typography, and existing
+  responsive card/form/table/button patterns. Reuse shared styles in `wwwroot/css/site.css`,
+  keep keyboard focus and contrast accessible, and do not add copied brand assets.
 - Forms use view models in the folder ViewModels – never bind an entity directly (overposting).
 - POST actions use [ValidateAntiForgeryToken]. Pages that change data use [Authorize].
 - Only the owner of a project may edit or delete it: check OwnerId in the action and return Forbid().
