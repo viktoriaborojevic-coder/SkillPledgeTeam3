@@ -21,6 +21,50 @@ body {
   margin-bottom: 60px;
 }
 
+.home-hero {
+  background: linear-gradient(135deg, #f1f6ff, #f7fbff);
+}
+
+.home-steps li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: var(--bs-white);
+  border-radius: var(--bs-border-radius);
+}
+
+.home-steps li + li {
+  margin-top: 0.75rem;
+}
+
+.home-step-number {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  flex: 0 0 2rem;
+  color: var(--bs-white);
+  background-color: var(--bs-primary);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.home-stat {
+  background-color: var(--bs-tertiary-bg);
+}
+
+.home-project-card {
+  border-color: var(--bs-border-color);
+}
+
+.home-project-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
 .skill-covered {
   background-color: var(--bs-success);
   color: var(--bs-white);
