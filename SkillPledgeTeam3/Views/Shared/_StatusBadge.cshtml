@@ -1,0 +1,11 @@
+@model ProjectStatus
+@{
+    var badgeClass = Model switch
+    {
+        ProjectStatus.Open => "bg-success",
+        ProjectStatus.InProgress => "bg-primary",
+        ProjectStatus.Completed => "bg-secondary",
+        _ => "bg-dark"
+    };
+}
+<span class="badge @badgeClass">@Model</span>
