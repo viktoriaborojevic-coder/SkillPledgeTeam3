@@ -69,6 +69,8 @@ else
                         <p class="small text-muted mt-auto mb-2">
                             Deadline: @project.Deadline.ToString("MMM d, yyyy")
                             <span class="mx-1">·</span>
+                            <partial name="_DeadlineInfo" model="project.Deadline" />
+                            <span class="mx-1">·</span>
                             @project.Pledges.Count pledge(s)
                         </p>
                         <a asp-action="Details" asp-route-id="@project.Id" class="btn btn-outline-primary">View details</a>
