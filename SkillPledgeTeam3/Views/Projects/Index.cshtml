@@ -12,7 +12,7 @@
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">There are no projects to show yet.</div>
+    <div class="alert alert-info">No projects found</div>
 }
 else
 {
@@ -26,6 +26,7 @@ else
                             <h2 class="h5 card-title">@project.Title</h2>
                             <partial name="_StatusBadge" model="project.Status" />
                         </div>
+                        <p class="small text-muted">Posted by @project.Owner.UserName</p>
                         <p class="card-text text-muted">@project.Description</p>
                         <p class="small mb-2"><strong>Skills needed:</strong></p>
                         <div class="d-flex flex-wrap gap-1 mb-3">
