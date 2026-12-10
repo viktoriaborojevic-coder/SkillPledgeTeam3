@@ -8,6 +8,14 @@
         <h1>Projects</h1>
         <p class="text-muted mb-0">Support student projects with your skills and time.</p>
     </div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Post a project</a>
+    }
+    else
+    {
+        <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Create", "Projects")" class="btn btn-primary">Log in to post a project</a>
+    }
 </div>
 
 @if (!Model.Any())
