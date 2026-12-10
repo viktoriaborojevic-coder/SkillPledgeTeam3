@@ -38,5 +38,23 @@
         }
     </section>
 
-    <p class="text-muted">@Model.Pledges.Count pledge(s) have been offered to this project.</p>
+    <section>
+        <h2 class="h4">Pledges</h2>
+        @if (Model.Pledges.Count == 0)
+        {
+            <p class="text-muted">No pledges have been offered to this project yet.</p>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var pledge in Model.Pledges)
+                {
+                    <div class="list-group-item">
+                        <strong>@pledge.User.UserName</strong> pledged
+                        <strong>@pledge.Skill.Name</strong> for @pledge.Hours hour(s).
+                    </div>
+                }
+            </div>
+        }
+    </section>
 </article>
