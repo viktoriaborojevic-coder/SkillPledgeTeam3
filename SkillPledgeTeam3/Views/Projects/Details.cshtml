@@ -4,117 +4,160 @@
     var currentUserId = ViewData["CurrentUserId"] as string;
 }
 
-<article>
-    <a asp-action="Index" class="link-secondary text-decoration-none">&larr; Back to projects</a>
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-3 mb-3">
-        <h1>@Model.Title</h1>
-        <partial name="_StatusBadge" model="Model.Status" />
+<article class="project-campaign">
+    <div class="project-campaign-heading">
+        <a asp-action="Index" class="project-back-link">&larr; Back to projects</a>
+        <div class="project-heading-row">
+            <div>
+                <p class="project-eyebrow">A community-powered project</p>
+                <h1 class="project-title">@Model.Title</h1>
+            </div>
+            <partial name="_StatusBadge" model="Model.Status" />
+        </div>
+        <p class="project-byline">
+            Posted by <strong>@Model.Owner.UserName</strong>
+            <span aria-hidden="true">/</span>
+            Deadline: @Model.Deadline.ToString("MMMM d, yyyy")
+        </p>
     </div>
 
-    @if (currentUserId == Model.OwnerId)
-    {
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary mb-3">Edit project</a>
-        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger mb-3">Delete project</a>
-    }
-    else if (Model.Status == ProjectStatus.Open && Model.IsDeadlinePassed())
-    {
-        <p class="text-danger mb-3">The deadline has passed</p>
-    }
-    else if (Model.AcceptsPledges())
-    {
-        @if (currentUserId is null)
-        {
-            <a asp-area="Identity"
-               asp-page="/Account/Login"
-               asp-route-returnUrl="@Url.Action("Create", "Pledges", new { id = Model.Id })"
-               class="btn btn-primary mb-3">Log in to offer your knowledge</a>
-        }
-        else
-        {
-            <a asp-controller="Pledges" asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary mb-3">Offer your knowledge</a>
-        }
-    }
+    <div class="project-campaign-grid">
+        <div class="project-campaign-content">
+            <section class="project-story project-panel" aria-labelledby="project-story-heading">
+                <p class="project-section-kicker">The project</p>
+                <h2 id="project-story-heading">About this project</h2>
+                <p class="project-story-copy text-break">@Model.Description</p>
+            </section>
 
-    <p class="text-muted">
-        Posted by @Model.Owner.UserName
-        <span class="mx-1">·</span>
-        Deadline: @Model.Deadline.ToString("MMMM d, yyyy")
-        <span class="mx-1">·</span>
-        <partial name="_DeadlineInfo" model="Model" />
-    </p>
-
-    <section class="mb-4">
-        <h2 class="h4">About this project</h2>
-        <p class="text-break">@Model.Description</p>
-    </section>
-
-    <section class="mb-4">
-        <h2 class="h4">Skills needed</h2>
-        <partial name="_SkillsProgress" model="Model" />
-        @if (Model.SkillsNeeded.Count == 0)
-        {
-            <p class="text-muted">No specific skills have been listed yet.</p>
-        }
-        else
-        {
-            <div class="d-flex flex-wrap gap-2">
-                @foreach (var skill in Model.SkillsNeeded)
+            <section class="project-skills project-panel" aria-labelledby="project-skills-heading">
+                <div class="project-section-heading">
+                    <div>
+                        <p class="project-section-kicker">Where you can help</p>
+                        <h2 id="project-skills-heading">Skills needed</h2>
+                    </div>
+                    <span class="project-count">@Model.SkillsNeeded.Count needed</span>
+                </div>
+                <partial name="_SkillsProgress" model="Model" />
+                @if (Model.SkillsNeeded.Count == 0)
                 {
-                    var isCovered = Model.IsSkillCovered(skill.Id);
-                    <span class="badge @(isCovered ? "skill-covered" : "text-bg-light border")">
-                        @if (isCovered)
-                        {
-                            <span aria-hidden="true">&#10003;</span>
-                        }
-                        @skill.Name
-                    </span>
+                    <p class="text-muted mb-0">No specific skills have been listed yet.</p>
                 }
-            </div>
-        }
-    </section>
-
-    <section>
-        <h2 class="h4">Pledges</h2>
-        @if (Model.Pledges.Count == 0)
-        {
-            <p class="text-muted">No pledges have been offered to this project yet.</p>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table table-striped align-middle">
-                    <thead>
-                        <tr>
-                            <th scope="col">Student</th>
-                            <th scope="col">Skill</th>
-                            <th scope="col">Hours</th>
-                            <th scope="col">Message</th>
-                            <th scope="col"><span class="visually-hidden">Actions</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var pledge in Model.Pledges)
+                else
+                {
+                    <div class="project-skill-list">
+                        @foreach (var skill in Model.SkillsNeeded)
                         {
-                            <tr>
-                                <td>@pledge.User.UserName</td>
-                                <td>@pledge.Skill.Name</td>
-                                <td>@pledge.Hours</td>
-                                <td>@pledge.Message</td>
-                                <td>
-                                    @if (currentUserId == pledge.UserId)
-                                    {
-                                        <form asp-controller="Pledges" asp-action="Withdraw" method="post" onsubmit="return confirm('Withdraw this pledge?');">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@pledge.Id" />
-                                            <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw</button>
-                                        </form>
-                                    }
-                                </td>
-                            </tr>
+                            var isCovered = Model.IsSkillCovered(skill.Id);
+                            <span class="badge project-skill @(isCovered ? "skill-covered" : "project-skill-open")">
+                                @if (isCovered)
+                                {
+                                    <span aria-hidden="true">&#10003;</span>
+                                }
+                                @skill.Name
+                            </span>
                         }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
+                    </div>
+                }
+            </section>
+
+            <section class="project-pledges project-panel" aria-labelledby="project-pledges-heading">
+                <div class="project-section-heading">
+                    <div>
+                        <p class="project-section-kicker">People making it happen</p>
+                        <h2 id="project-pledges-heading">Pledges</h2>
+                    </div>
+                    <span class="project-count">@Model.Pledges.Count offered</span>
+                </div>
+                @if (Model.Pledges.Count == 0)
+                {
+                    <p class="text-muted mb-0">No pledges have been offered to this project yet.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table project-pledge-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Student</th>
+                                    <th scope="col">Skill</th>
+                                    <th scope="col">Hours</th>
+                                    <th scope="col">Message</th>
+                                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pledge in Model.Pledges)
+                                {
+                                    <tr>
+                                        <td>@pledge.User.UserName</td>
+                                        <td>@pledge.Skill.Name</td>
+                                        <td>@pledge.Hours</td>
+                                        <td>@pledge.Message</td>
+                                        <td>
+                                            @if (currentUserId == pledge.UserId)
+                                            {
+                                                <form asp-controller="Pledges" asp-action="Withdraw" method="post" onsubmit="return confirm('Withdraw this pledge?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@pledge.Id" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw</button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        </div>
+
+        <aside class="project-campaign-sidebar" aria-label="Project summary and actions">
+            <section class="project-summary-card">
+                <div class="project-summary-accent" aria-hidden="true"></div>
+                <p class="project-section-kicker">Make an impact</p>
+                <h2>Bring your skills to the table.</h2>
+                <div class="project-summary-stats">
+                    <div>
+                        <span class="project-summary-number">@Model.SkillsNeeded.Count</span>
+                        <span class="project-summary-label">skills requested</span>
+                    </div>
+                    <div>
+                        <span class="project-summary-number">@Model.Pledges.Count</span>
+                        <span class="project-summary-label">pledges offered</span>
+                    </div>
+                </div>
+                <div class="project-summary-deadline">
+                    <span class="project-summary-label">Time remaining</span>
+                    <partial name="_DeadlineInfo" model="Model" />
+                </div>
+
+                @if (currentUserId == Model.OwnerId)
+                {
+                    <div class="project-action-stack">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit project</a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete project</a>
+                    </div>
+                }
+                else if (Model.Status == ProjectStatus.Open && Model.IsDeadlinePassed())
+                {
+                    <p class="project-deadline-notice">The deadline has passed</p>
+                }
+                else if (Model.AcceptsPledges())
+                {
+                    @if (currentUserId is null)
+                    {
+                        <a asp-area="Identity"
+                           asp-page="/Account/Login"
+                           asp-route-returnUrl="@Url.Action("Create", "Pledges", new { id = Model.Id })"
+                           class="btn btn-primary project-primary-action">Log in to offer your knowledge</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Pledges" asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary project-primary-action">Offer your knowledge</a>
+                    }
+                }
+            </section>
+        </aside>
+    </div>
 </article>
