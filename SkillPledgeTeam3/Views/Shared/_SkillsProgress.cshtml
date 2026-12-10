@@ -1,0 +1,23 @@
+@model Project
+@{
+    var neededSkillCount = Model.SkillsNeeded.Select(skill => skill.Id).Distinct().Count();
+    var coveredSkillCount = Model.SkillsNeeded
+        .Where(skill => Model.Pledges.Any(pledge => pledge.SkillId == skill.Id))
+        .Select(skill => skill.Id)
+        .Distinct()
+        .Count();
+    var coveragePercentage = neededSkillCount == 0
+        ? 0
+        : (int)Math.Round(coveredSkillCount * 100.0 / neededSkillCount);
+    var allSkillsCovered = neededSkillCount > 0 && coveredSkillCount == neededSkillCount;
+}
+
+<div class="mb-3">
+    <div class="d-flex justify-content-between small mb-1">
+        <span>@coveredSkillCount of @neededSkillCount skills covered</span>
+        <span>@coveragePercentage%</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Skill coverage" aria-valuenow="@coveragePercentage" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar @(allSkillsCovered ? "bg-success" : string.Empty)" style="width: @coveragePercentage%"></div>
+    </div>
+</div>
