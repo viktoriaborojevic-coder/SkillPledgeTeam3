@@ -3,10 +3,15 @@
     ViewData["Title"] = "Create a project";
 }
 
-<h1>Create a project</h1>
-<form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <partial name="_ProjectForm" model="Model" />
-    <button type="submit" class="btn btn-primary">Create project</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-</form>
+<section class="page-form-panel project-form-page" aria-labelledby="project-form-heading">
+    <p class="page-eyebrow">Start something meaningful</p>
+    <h1 id="project-form-heading">Create a project</h1>
+    <form asp-action="Create" method="post" class="app-form">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <partial name="_ProjectForm" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create project</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</section>

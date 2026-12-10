@@ -11,7 +11,7 @@ namespace SkillPledgeTeam3.Controllers
 {
     public class ProjectsController(ApplicationDbContext context, UserManager<IdentityUser> userManager) : Controller
     {
-        public async Task<IActionResult> Index(string? search, int? skillId, string? sort)
+        public async Task<IActionResult> Index(string? search, int? skillId, string? sort, ProjectStatus? status)
         {
             search = search?.Trim();
             sort = sort?.Trim().ToLowerInvariant();
@@ -20,12 +20,21 @@ namespace SkillPledgeTeam3.Controllers
                 sort = "newest";
             }
 
+            if (status.HasValue && !Enum.IsDefined(status.Value))
+            {
+                status = null;
+            }
+
             IQueryable<Project> query = context.Projects
                 .AsNoTracking()
-                .Where(project => project.Status == ProjectStatus.Open)
                 .Include(project => project.Owner)
                 .Include(project => project.SkillsNeeded)
                 .Include(project => project.Pledges);
+
+            if (status.HasValue)
+            {
+                query = query.Where(project => project.Status == status.Value);
+            }
 
             if (!string.IsNullOrEmpty(search))
             {
@@ -40,6 +49,12 @@ namespace SkillPledgeTeam3.Controllers
             }
 
             ViewData["Search"] = search;
+            ViewData["StatusOptions"] = new[]
+            {
+                new SelectListItem("Open", nameof(ProjectStatus.Open), status == ProjectStatus.Open),
+                new SelectListItem("In progress", nameof(ProjectStatus.InProgress), status == ProjectStatus.InProgress),
+                new SelectListItem("Completed", nameof(ProjectStatus.Completed), status == ProjectStatus.Completed)
+            };
             ViewData["SortOptions"] = new[]
             {
                 new SelectListItem("Newest", "newest", sort == "newest"),

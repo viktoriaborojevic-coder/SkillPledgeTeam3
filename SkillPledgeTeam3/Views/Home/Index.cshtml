@@ -3,10 +3,11 @@
     ViewData["Title"] = "SkillPledge";
 }
 
-<section class="home-hero rounded-3 p-4 p-md-5 mb-5">
+<div class="page-home">
+<section class="home-hero site-hero rounded-3 p-4 p-md-5 mb-5">
     <div class="row align-items-center g-4">
         <div class="col-lg-7">
-            <p class="text-uppercase fw-semibold text-primary mb-2">SkillPledge</p>
+            <p class="home-eyebrow text-uppercase fw-semibold mb-2">SkillPledge</p>
             <h1 class="display-5 fw-bold mb-3">Back projects with your knowledge – not with money</h1>
             <p class="lead text-secondary mb-4">Turn the skills you have into the support student projects need.</p>
             <div class="d-flex flex-wrap gap-2">
@@ -34,25 +35,25 @@
 <section aria-label="SkillPledge impact" class="mb-5">
     <div class="row row-cols-2 row-cols-lg-4 g-3">
         <div class="col">
-            <div class="home-stat h-100 rounded-3 p-3 text-center">
+            <div class="home-stat home-stat-card h-100 rounded-3 p-3 text-center">
                 <div class="h2 fw-bold mb-1">@Model.OpenProjectCount</div>
                 <div class="small text-muted">Open projects</div>
             </div>
         </div>
         <div class="col">
-            <div class="home-stat h-100 rounded-3 p-3 text-center">
+            <div class="home-stat home-stat-card h-100 rounded-3 p-3 text-center">
                 <div class="h2 fw-bold mb-1">@Model.PledgeCount</div>
                 <div class="small text-muted">Pledges</div>
             </div>
         </div>
         <div class="col">
-            <div class="home-stat h-100 rounded-3 p-3 text-center">
+            <div class="home-stat home-stat-card h-100 rounded-3 p-3 text-center">
                 <div class="h2 fw-bold mb-1">@Model.TotalPledgedHours</div>
                 <div class="small text-muted">Hours of knowledge pledged</div>
             </div>
         </div>
         <div class="col">
-            <div class="home-stat h-100 rounded-3 p-3 text-center">
+            <div class="home-stat home-stat-card h-100 rounded-3 p-3 text-center">
                 <div class="h2 fw-bold mb-1">@Model.SkillsCoveredCount</div>
                 <div class="small text-muted">Skills covered in total</div>
             </div>
@@ -117,10 +118,10 @@
     </div>
 </section>
 
-<section aria-labelledby="newest-projects-heading">
+<section class="home-newest-projects" aria-labelledby="newest-projects-heading">
     <div class="d-flex justify-content-between align-items-end mb-3">
         <div>
-            <p class="text-uppercase fw-semibold text-primary small mb-1">Get involved</p>
+            <p class="home-eyebrow small mb-1">Get involved</p>
             <h2 id="newest-projects-heading" class="h3 mb-0">Newest open projects</h2>
         </div>
         <a asp-controller="Projects" asp-action="Index" class="link-primary">Browse all projects</a>
@@ -155,3 +156,4 @@
         </div>
     }
 </section>
+</div>

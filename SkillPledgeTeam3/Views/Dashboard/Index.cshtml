@@ -3,14 +3,16 @@
     ViewData["Title"] = "My SkillPledge";
 }
 
-<div class="mb-4">
+<div class="page-dashboard">
+<div class="page-heading dashboard-heading">
+    <p class="page-eyebrow">Your community impact</p>
     <h1>My SkillPledge</h1>
     <p class="text-muted mb-0">Your projects, pledges, and time offered to the community.</p>
 </div>
 
 <div class="row row-cols-1 row-cols-md-3 g-3 mb-5">
     <div class="col">
-        <div class="card h-100 text-center">
+        <div class="card dashboard-stat-card h-100 text-center">
             <div class="card-body">
                 <p class="text-muted mb-1">My projects</p>
                 <p class="display-6 mb-0">@Model.ProjectCount</p>
@@ -18,7 +20,7 @@
         </div>
     </div>
     <div class="col">
-        <div class="card h-100 text-center">
+        <div class="card dashboard-stat-card h-100 text-center">
             <div class="card-body">
                 <p class="text-muted mb-1">My pledges</p>
                 <p class="display-6 mb-0">@Model.PledgeCount</p>
@@ -26,7 +28,7 @@
         </div>
     </div>
     <div class="col">
-        <div class="card h-100 text-center">
+        <div class="card dashboard-stat-card h-100 text-center">
             <div class="card-body">
                 <p class="text-muted mb-1">Hours pledged</p>
                 <p class="display-6 mb-0">@Model.TotalPledgedHours</p>
@@ -35,7 +37,7 @@
     </div>
 </div>
 
-<section class="mb-5">
+<section class="dashboard-section mb-5">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>My projects</h2>
         <a asp-controller="Projects" asp-action="Create" class="btn btn-primary">+ Post a project</a>
@@ -88,7 +90,7 @@
     }
 </section>
 
-<section>
+<section class="dashboard-section dashboard-pledges">
     <h2 class="mb-3">My pledges</h2>
 
     @if (Model.Pledges.Count == 0)
@@ -134,3 +136,4 @@
         </div>
     }
 </section>
+</div>
