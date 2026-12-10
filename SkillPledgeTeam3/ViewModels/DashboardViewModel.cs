@@ -12,6 +12,8 @@ namespace SkillPledgeTeam3.ViewModels
 
         public int PledgeCount => Pledges.Count;
 
-        public int TotalPledgedHours => Pledges.Sum(pledge => pledge.Hours);
+        public int TotalPledgedHours => Pledges
+            .GroupBy(pledge => pledge.ProjectId)
+            .Sum(group => group.First().Project.TotalHours(group));
     }
 }

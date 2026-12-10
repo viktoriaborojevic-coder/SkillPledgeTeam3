@@ -1,14 +1,8 @@
 @model Project
 @{
     var neededSkillCount = Model.SkillsNeeded.Select(skill => skill.Id).Distinct().Count();
-    var coveredSkillCount = Model.SkillsNeeded
-        .Where(skill => Model.Pledges.Any(pledge => pledge.SkillId == skill.Id))
-        .Select(skill => skill.Id)
-        .Distinct()
-        .Count();
-    var coveragePercentage = neededSkillCount == 0
-        ? 0
-        : (int)Math.Round(coveredSkillCount * 100.0 / neededSkillCount);
+    var coveredSkillCount = Model.SkillsCoveredCount();
+    var coveragePercentage = Model.SkillsCoveredPercent();
     var allSkillsCovered = neededSkillCount > 0 && coveredSkillCount == neededSkillCount;
 }
 

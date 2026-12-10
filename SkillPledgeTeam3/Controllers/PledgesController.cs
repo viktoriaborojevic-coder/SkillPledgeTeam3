@@ -38,7 +38,7 @@ namespace SkillPledgeTeam3.Controllers
             };
 
             var userId = GetCurrentUserId();
-            var error = GetPledgeError(project, userId, model.SkillId, model.Hours);
+            var error = await GetPledgeErrorAsync(project, userId, model.SkillId, model.Hours);
             if (error is not null)
             {
                 ModelState.AddModelError(string.Empty, error);
@@ -62,7 +62,7 @@ namespace SkillPledgeTeam3.Controllers
             }
 
             var userId = GetCurrentUserId();
-            var error = GetPledgeError(project, userId, model.SkillId, model.Hours);
+            var error = await GetPledgeErrorAsync(project, userId, model.SkillId, model.Hours);
             if (error is not null && !ModelState.Values
                 .SelectMany(entry => entry.Errors)
                 .Any(validationError => validationError.ErrorMessage == error))
@@ -73,7 +73,7 @@ namespace SkillPledgeTeam3.Controllers
             model.ProjectId = project.Id;
             model.ProjectTitle = project.Title;
             model.SkillOptions = CreateSkillOptions(project);
-            ViewData["CanCreatePledge"] = project.OwnerId != userId && project.Status == ProjectStatus.Open;
+            ViewData["CanCreatePledge"] = error is null;
 
             if (!ModelState.IsValid)
             {
@@ -126,16 +126,18 @@ namespace SkillPledgeTeam3.Controllers
                 ?? throw new InvalidOperationException("The authenticated user has no ID.");
         }
 
-        private static string? GetPledgeError(Project project, string userId, int? skillId, int hours)
+        private async Task<string?> GetPledgeErrorAsync(Project project, string userId, int? skillId, int hours)
         {
             if (project.OwnerId == userId)
             {
                 return "You cannot pledge to your own project";
             }
 
-            if (project.Status != ProjectStatus.Open)
+            if (!project.AcceptsPledges())
             {
-                return "This project is not open for pledges";
+                return project.Status != ProjectStatus.Open
+                    ? "This project is not open for pledges"
+                    : "The deadline has passed";
             }
 
             if (hours < 1 || hours > 200)
@@ -146,6 +148,14 @@ namespace SkillPledgeTeam3.Controllers
             if (skillId.HasValue && !project.SkillsNeeded.Any(skill => skill.Id == skillId.Value))
             {
                 return "This project does not need that skill";
+            }
+
+            if (skillId.HasValue && await context.Pledges.AnyAsync(pledge =>
+                pledge.ProjectId == project.Id
+                && pledge.UserId == userId
+                && pledge.SkillId == skillId.Value))
+            {
+                return "You already offer this skill to this project";
             }
 
             return null;
